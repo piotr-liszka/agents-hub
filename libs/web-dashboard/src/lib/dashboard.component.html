@@ -1,0 +1,156 @@
+<main class="main">
+  @if (!store.current() && store.loaded()) {
+    <div class="no-project">
+      <span class="np-mark"><ah-ui-icon name="package" [size]="22" /></span>
+      <h2>No project selected</h2>
+      <p>Register a git repository to start sending work to the agents.</p>
+      <a class="btn primary" routerLink="/projects">
+        <ah-ui-icon name="folder" [size]="15" /> Pick a project
+      </a>
+    </div>
+  } @else {
+    @if (needsInit()) {
+      <div class="init-banner" role="status">
+        <span class="ib-mark"><ah-ui-icon name="git-branch" [size]="18" /></span>
+        <div class="ib-main">
+          <b>Initialize project first</b>
+          <p>
+            This repository has no commits yet, so runs can't start. Initializing creates an
+            <code>init</code> commit (with an empty <code>README.md</code> if the repo is empty).
+          </p>
+          @if (initError(); as e) {
+            <p class="error-text">{{ e }}</p>
+          }
+        </div>
+        <button
+          class="btn primary"
+          type="button"
+          [disabled]="initializing()"
+          (click)="initialize()"
+        >
+          {{ initializing() ? 'Initializing…' : 'Initialize' }}
+        </button>
+      </div>
+    }
+
+    <!-- Composer -->
+    <div class="composer-wrap">
+      <form class="composer" (ngSubmit)="launch()">
+        <span class="composer-spark"><ah-ui-icon name="sparkles" [size]="20" /></span>
+        <input
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          name="prompt"
+          placeholder="What should the agents build?"
+          aria-label="Prompt for the agents"
+          autocomplete="off"
+        />
+        <button
+          class="send-btn"
+          type="submit"
+          [disabled]="!canLaunch()"
+          aria-label="Send to agents"
+        >
+          <ah-ui-icon name="arrow-up" [size]="19" [stroke]="2.1" />
+        </button>
+      </form>
+
+      <div class="composer-foot">
+        <div class="model-pick-wrap">
+          <button
+            type="button"
+            class="model-pick"
+            [attr.data-open]="modelMenu()"
+            (click)="modelMenu.set(!modelMenu())"
+            [disabled]="enabledBackends().length === 0"
+          >
+            <span class="mp-dot"></span>
+            <span class="mono">{{ selectedBackend()?.label ?? 'No agent' }}</span>
+            @if (selectedBackend()?.defaultModel; as m) {
+              <span class="mp-model mono">{{ m }}</span>
+            }
+            <ah-ui-icon name="chevron-down" [size]="14" [class.flip]="modelMenu()" />
+          </button>
+          @if (modelMenu()) {
+            <button
+              type="button"
+              class="menu-scrim"
+              aria-label="Close menu"
+              (click)="modelMenu.set(false)"
+            ></button>
+            <div class="model-menu">
+              <div class="mm-group">Agents</div>
+              @for (b of enabledBackends(); track b.id) {
+                <button
+                  class="mm-item"
+                  type="button"
+                  [attr.data-active]="b.id === backendId()"
+                  (click)="selectBackend(b.id)"
+                >
+                  <span class="mp-dot"></span>
+                  <span class="mm-name">{{ b.label }}</span>
+                  @if (b.defaultModel) {
+                    <span class="mm-model mono">{{ b.defaultModel }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <button
+          type="button"
+          class="twostep-toggle"
+          [attr.data-on]="twoStep()"
+          [attr.aria-pressed]="twoStep()"
+          (click)="twoStep.set(!twoStep())"
+        >
+          <ah-ui-icon name="lightbulb" [size]="13" />
+          {{ twoStep() ? 'Plan first' : 'One-shot' }}
+        </button>
+        <p class="composer-help">
+          @if (twoStep()) {
+            Plans &amp; writes a spec first — you approve it, then the agent implements &amp; tests.
+          } @else {
+            Runs in an isolated worktree on the current project — code, test, then review the diff.
+          }
+        </p>
+      </div>
+
+      @if (launchError(); as e) {
+        <p class="error-text launch-error">{{ e }}</p>
+      }
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      @for (f of filters; track f.id) {
+        <button
+          class="seg"
+          type="button"
+          [attr.data-active]="filter() === f.id"
+          (click)="filter.set(f.id)"
+        >
+          {{ f.label }}
+          @if (segCount(f.id) > 0) {
+            <span class="seg-count">{{ segCount(f.id) }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    <!-- Stream -->
+    @if (loadError(); as e) {
+      <p class="error-text">{{ e }}</p>
+    }
+    <ul class="stream">
+      @for (run of view(); track run.id) {
+        <li>
+          <ah-task-card [run]="run" (changed)="refresh()" />
+        </li>
+      }
+      @if (view().length === 0 && !loading()) {
+        <li class="empty">Nothing here yet — send a prompt to get started.</li>
+      }
+    </ul>
+  }
+</main>

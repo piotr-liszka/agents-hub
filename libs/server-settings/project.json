@@ -1,0 +1,19 @@
+{
+  "name": "server-settings",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/server-settings/src",
+  "projectType": "library",
+  "tags": [
+    "scope:server"
+  ],
+  "// targets": "to see all targets run: nx show project server-settings --web",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/server-settings/vitest.config.ts",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

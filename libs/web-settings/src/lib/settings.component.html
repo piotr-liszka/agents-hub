@@ -1,0 +1,232 @@
+<div class="cfg">
+  <div class="cfg-breadcrumb">
+    <a routerLink="/">Dashboard</a><span class="sep">/</span><b>Defaults</b>
+  </div>
+  <h1 class="cfg-title">Default accounts &amp; models</h1>
+  <p class="cfg-sub">
+    Every prompt runs in two steps. Choose the default account (agent) + model and permission
+    posture for each step, plus the safety limits applied to each run. You can still override the
+    plan agent per prompt from the composer.
+  </p>
+
+  @if (loadError(); as e) {
+    <p class="error-text">{{ e }}</p>
+  }
+
+  <div class="cfg-steps">
+    <!-- Step 1 — plan & spec -->
+    <div class="step-card" style="--accent: var(--c-build)">
+      <div class="step-top">
+        <span class="step-orb">1</span>
+        <div class="step-info">
+          <div class="step-kicker">When you send a prompt</div>
+          <div class="step-name">Plan &amp; spec</div>
+          <div class="step-desc">
+            The agent investigates the repo and writes a spec for your approval — it doesn't change
+            code yet.
+          </div>
+        </div>
+        <span class="step-glyph"><ah-ui-icon name="lightbulb" [size]="18" /></span>
+      </div>
+
+      <div class="step-selectors">
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="terminal" [size]="12" /> Account</span>
+          <select
+            class="select"
+            [ngModel]="planBackendId()"
+            (ngModelChange)="planBackendId.set($event); touch()"
+          >
+            @for (b of backends(); track b.id) {
+              <option [value]="b.id">{{ b.label }} ({{ b.kind }})</option>
+            }
+          </select>
+        </label>
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="sliders" [size]="12" /> Model</span>
+          <input
+            class="input mono"
+            [ngModel]="planModel()"
+            (ngModelChange)="planModel.set($event); touch()"
+            [placeholder]="planBackend()?.defaultModel ?? 'account default'"
+            spellcheck="false"
+          />
+        </label>
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="sliders" [size]="12" /> Permission</span>
+          <select
+            class="select"
+            [ngModel]="planPermissionProfile()"
+            (ngModelChange)="planPermissionProfile.set($event); touch()"
+          >
+            @for (p of profiles(); track p.id) {
+              <option [value]="p.name">{{ p.label }} ({{ p.permissionMode }})</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="step-connector">
+      <span class="line"></span>
+      <span class="t"><ah-ui-icon name="corner-down" [size]="14" /> you approve the spec</span>
+    </div>
+
+    <!-- Step 2 — implement & test -->
+    <div class="step-card" style="--accent: var(--c-review)">
+      <div class="step-top">
+        <span class="step-orb">2</span>
+        <div class="step-info">
+          <div class="step-kicker">After you approve the plan</div>
+          <div class="step-name">Implement &amp; test</div>
+          <div class="step-desc">
+            The agent implements the approved spec, writes tests, and runs the project checks, then
+            opens the diff for review.
+          </div>
+        </div>
+        <span class="step-glyph"><ah-ui-icon name="wrench" [size]="18" /></span>
+      </div>
+
+      <div class="step-selectors">
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="terminal" [size]="12" /> Account</span>
+          <select
+            class="select"
+            [ngModel]="implementBackendId()"
+            (ngModelChange)="implementBackendId.set($event); touch()"
+          >
+            @for (b of backends(); track b.id) {
+              <option [value]="b.id">{{ b.label }} ({{ b.kind }})</option>
+            }
+          </select>
+        </label>
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="sliders" [size]="12" /> Model</span>
+          <input
+            class="input mono"
+            [ngModel]="implementModel()"
+            (ngModelChange)="implementModel.set($event); touch()"
+            [placeholder]="implementBackend()?.defaultModel ?? 'account default'"
+            spellcheck="false"
+          />
+        </label>
+        <label class="sel-group">
+          <span class="sel-label"><ah-ui-icon name="sliders" [size]="12" /> Permission</span>
+          <select
+            class="select"
+            [ngModel]="implementPermissionProfile()"
+            (ngModelChange)="implementPermissionProfile.set($event); touch()"
+          >
+            @for (p of profiles(); track p.id) {
+              <option [value]="p.name">{{ p.label }} ({{ p.permissionMode }})</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="step-connector">
+      <span class="line"></span>
+      <span class="t"><ah-ui-icon name="corner-down" [size]="14" /> applied to every run</span>
+    </div>
+
+    <!-- Guardrails -->
+    <div class="step-card" style="--accent: var(--c-done)">
+      <div class="step-top">
+        <span class="step-orb">3</span>
+        <div class="step-info">
+          <div class="step-kicker">Safety &amp; limits</div>
+          <div class="step-name">Guardrails</div>
+          <div class="step-desc">
+            Caps that cancel a run before it spends too much or runs too long, and where each run is
+            isolated.
+          </div>
+        </div>
+        <span class="step-glyph"><ah-ui-icon name="terminal" [size]="18" /></span>
+      </div>
+
+      <div class="limits-grid">
+        <label class="field">
+          <span class="group-label">Max cost (USD)</span>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            step="0.5"
+            [ngModel]="maxCostUsd()"
+            (ngModelChange)="maxCostUsd.set($event); touch()"
+          />
+        </label>
+        <label class="field">
+          <span class="group-label">Max wall-clock (sec)</span>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            step="30"
+            [ngModel]="maxWallClockSec()"
+            (ngModelChange)="maxWallClockSec.set($event); touch()"
+          />
+        </label>
+        <label class="field">
+          <span class="group-label">Concurrency limit</span>
+          <input
+            class="input"
+            type="number"
+            min="1"
+            step="1"
+            [ngModel]="concurrencyLimit()"
+            (ngModelChange)="concurrencyLimit.set($event); touch()"
+          />
+        </label>
+        <label class="field">
+          <span class="group-label">Isolation mode</span>
+          <select
+            class="select"
+            [ngModel]="isolationMode()"
+            (ngModelChange)="isolationMode.set($event); touch()"
+          >
+            <option value="worktree">Git worktree</option>
+            <option value="docker">Docker container</option>
+          </select>
+        </label>
+        <label class="field span2">
+          <span class="group-label">Worktrees root</span>
+          <input
+            class="input mono"
+            [ngModel]="worktreesRoot()"
+            (ngModelChange)="worktreesRoot.set($event); touch()"
+            spellcheck="false"
+          />
+        </label>
+        <label class="field span2">
+          <span class="group-label">Runs root</span>
+          <input
+            class="input mono"
+            [ngModel]="runsRoot()"
+            (ngModelChange)="runsRoot.set($event); touch()"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfg-foot">
+    <span class="cfg-note">
+      <ah-ui-icon name="sliders" [size]="14" /> Applies to every new prompt in every project.
+    </span>
+    <div class="cfg-foot-btns">
+      @if (saveError(); as e) {
+        <span class="error-text">{{ e }}</span>
+      }
+      <button class="btn primary" type="button" [disabled]="!valid() || saving()" (click)="save()">
+        @if (saved()) {
+          <ah-ui-icon name="check" [size]="15" /> Saved
+        } @else {
+          {{ saving() ? 'Saving…' : 'Save defaults' }}
+        }
+      </button>
+    </div>
+  </div>
+</div>

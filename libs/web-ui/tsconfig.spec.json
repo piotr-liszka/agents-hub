@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "types": ["vitest/globals", "jest-axe"]
+  },
+  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"],
+  "files": ["../../tests/unit-setup.web.ts", "../../tests/jest-axe-vitest.d.ts"]
+}

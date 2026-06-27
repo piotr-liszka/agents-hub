@@ -1,0 +1,374 @@
+/* Global styles + design tokens for the agents-hub Orchestrator (dark theme).
+   Ported from the Vida "Agent Orchestrator" mockup: raw colour ramps + effect
+   and motion tokens, then a dark semantic remap. The legacy token names
+   (--bg / --panel / --txt / …) are aliased onto the new ones so the retained
+   web-ui primitives (badge, buttons, form fields) stay on-theme. */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* --- Type --- */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --tracking-snug: -0.006em;
+
+  /* --- Raw ramps --- */
+  --violet-50: #f4f1fe;
+  --violet-100: #e7e0fd;
+  --violet-200: #d0c2fa;
+  --violet-300: #b29bf3;
+  --violet-400: #9472ea;
+  --violet-500: #7a4fe0;
+  --violet-600: #6633cf;
+  --violet-700: #5526ad;
+  --violet-800: #3f1c80;
+
+  /* --- Radii --- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* --- Shadows --- */
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.55);
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+  --dur-slow: 320ms;
+
+  /* --- Dark semantic remap --- */
+  --surface-page: #0b0b0d;
+  --surface-card: #151517;
+  --surface-sunken: #101012;
+  --surface-hover: #1c1c1f;
+  --surface-active: #262629;
+
+  --text-strong: #f4f4f2;
+  --text-body: #d8d8d3;
+  --text-muted: #9a9a92;
+  --text-subtle: #69695f;
+  --text-on-brand: #ffffff;
+
+  --border-subtle: #232325;
+  --border-default: #2e2e31;
+  --border-strong: #3d3d41;
+  --border-focus: var(--violet-400);
+
+  --brand: var(--violet-500);
+  --brand-hover: var(--violet-400);
+  --brand-active: var(--violet-300);
+  --brand-soft: rgba(122, 79, 224, 0.16);
+  --brand-soft-fg: var(--violet-200);
+
+  --success: #2bb277;
+  --success-bg: rgba(43, 178, 119, 0.15);
+  --danger: #e2564a;
+  --danger-bg: rgba(226, 86, 74, 0.15);
+  --warning: #e0a020;
+  --warning-bg: rgba(224, 160, 32, 0.15);
+  --info: #5a92ec;
+  --info-bg: rgba(90, 146, 236, 0.15);
+
+  --ring: 0 0 0 3px color-mix(in srgb, var(--violet-400) 32%, transparent);
+
+  /* state accent hooks (lifecycle colours) */
+  --c-survey: var(--warning);
+  --c-approve: var(--brand);
+  --c-build: var(--violet-400);
+  --c-review: var(--info);
+  --c-done: var(--success);
+
+  /* --- Legacy aliases (retained web-ui primitives use these) --- */
+  --bg: var(--surface-page);
+  --panel: var(--surface-card);
+  --panel-2: var(--surface-active);
+  --line: var(--border-subtle);
+  --txt: var(--text-body);
+  --muted: var(--text-muted);
+  --accent: var(--violet-400);
+  --ok: var(--success);
+  --err: var(--danger);
+}
+
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+body {
+  background:
+    radial-gradient(1100px 620px at 50% -8%, rgba(122, 79, 224, 0.1), transparent 60%),
+    var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-snug);
+  -webkit-font-smoothing: antialiased;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 99px;
+  border: 3px solid var(--surface-page);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* ---- Shared keyframes (referenced from component-scoped styles) ---- */
+@keyframes cardIn {
+  from {
+    transform: translateY(-12px) scale(0.985);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes statusPing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+@keyframes cuePulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes skelSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+@keyframes flowAngle {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes ringPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes barStripe {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+/* ---- Generic primitives (used by web-ui + the three views) ---- */
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge.ok {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.badge.err {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.badge.accent {
+  color: var(--violet-300);
+  background: var(--brand-soft);
+}
+.badge.muted {
+  color: var(--text-muted);
+  background: var(--surface-active);
+}
+
+.panel {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.panel > h2 {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.panel > h2 .count {
+  color: var(--violet-300);
+  margin-left: 6px;
+}
+
+/* Form controls */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field > label,
+.field > .group-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.input,
+.select,
+.textarea {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  padding: 9px 11px;
+  font: inherit;
+  width: 100%;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--ring);
+}
+.textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.btn {
+  background: var(--surface-active);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-strong);
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+.btn.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border-default));
+}
+.btn.sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.hint {
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+.error-text {
+  color: var(--danger);
+  font-size: 13px;
+}
+.pad {
+  padding: 16px 18px;
+}
+
+/* Click-away scrim shared by topbar / composer dropdowns. Rendered as a
+   <button> so it is focusable + keyboard-operable (closes on activate). */
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  appearance: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+
+/* "Pause all" — cosmetic freeze of card motion (no backend pause exists).
+   Must be global: the cards live in an encapsulated component, so a scoped
+   rule on the app host could not reach them. */
+.app.paused ah-task-card *,
+.app.paused ah-task-card *::before,
+.app.paused ah-task-card *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

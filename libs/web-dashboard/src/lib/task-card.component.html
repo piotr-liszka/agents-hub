@@ -1,0 +1,211 @@
+@if (category() === 'done') {
+  <div class="card merged" [attr.data-status]="run().status">
+    <span class="merged-check">
+      @if (run().status === 'succeeded') {
+        <ah-ui-icon name="check" [size]="13" [stroke]="2.6" />
+      } @else {
+        <ah-ui-icon name="x" [size]="13" [stroke]="2.6" />
+      }
+    </span>
+    <span class="merged-title">{{ title() }}</span>
+    @if (run().summary) {
+      <span class="merged-sum">{{ run().summary }}</span>
+    }
+    <span class="merged-hash mono">{{ header().label }}</span>
+  </div>
+} @else {
+  <div
+    class="card"
+    [class.review]="category() === 'review'"
+    [class.working]="category() === 'working'"
+  >
+    <!-- head -->
+    <div class="card-head">
+      <span class="state-tag" [style.color]="header().color">
+        <span class="dot" [style.background]="header().color"></span>{{ header().label }}
+      </span>
+      <span class="head-spacer"></span>
+      @if (run().backendKind; as kind) {
+        <span class="team"
+          ><ah-ui-avatar [seed]="kind" [initials]="kind.slice(0, 2).toUpperCase()" [size]="24"
+        /></span>
+      }
+      @if (run().model) {
+        <span class="model-tag mono"><span class="mt-dot"></span>{{ run().model }}</span>
+      }
+    </div>
+
+    <h3 class="card-title">{{ title() }}</h3>
+
+    @if (actionError(); as e) {
+      <p class="card-error">{{ e }}</p>
+    }
+
+    <!-- working -->
+    @if (category() === 'working') {
+      <div class="card-body">
+        <div class="wait">
+          <span class="wait-ic"><ah-ui-icon name="wrench" [size]="16" /></span>
+          <div class="wait-txt">
+            <b>{{ header().label }}</b>
+            <span class="wait-verb">the agent is working<span class="wait-ell">…</span></span>
+          </div>
+          <span class="head-spacer"></span>
+          <button class="ghost-btn" type="button" (click)="toggleTerminal()">
+            {{ terminalOpen() ? 'Hide' : 'Show' }} terminal
+            <ah-ui-icon name="chevron-down" [size]="14" [class.flip]="terminalOpen()" />
+          </button>
+          <button class="ghost-btn" type="button" [disabled]="busy()" (click)="cancel()">
+            Cancel
+          </button>
+        </div>
+        <div class="wait-bar"><span class="wseg active"></span></div>
+
+        @if (terminalOpen()) {
+          <div class="term">
+            <div class="term-bar">
+              <span class="term-dots"><i></i><i></i><i></i></span>
+              <span class="term-title mono">
+                <ah-ui-icon name="terminal" [size]="12" />{{ run().backendKind ?? 'agent' }}
+              </span>
+              @if (run().model) {
+                <span class="term-model mono"><span class="mt-dot"></span>{{ run().model }}</span>
+              }
+            </div>
+            <div class="term-body">
+              @for (ln of lines(); track $index) {
+                <div class="tl" [class]="ln.kind">
+                  <span class="gut">{{ gutter(ln.kind) }}</span>
+                  <span class="txt">
+                    @if (ln.who) {
+                      <span class="who">{{ ln.who }} </span>
+                    }
+                    {{ ln.text }}</span
+                  >
+                </div>
+              }
+              @if (lines().length === 0) {
+                <div class="tl cmt">
+                  <span class="gut">#</span><span class="txt">waiting for output…</span>
+                </div>
+              }
+              @if (streaming()) {
+                <div class="tl"><span class="gut"></span><span class="cursor"></span></div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- review -->
+    @if (category() === 'review') {
+      @if (isPlanApproval()) {
+        <!-- two-step plan gate: the proposed spec + approve / reject plan -->
+        <div class="card-body">
+          <div class="media-head"><ah-ui-icon name="lightbulb" [size]="14" /> Proposed spec</div>
+          @if (run().spec) {
+            <pre class="spec-body"><code>{{ run().spec }}</code></pre>
+          } @else {
+            <p class="hint">No spec captured — see the run log.</p>
+          }
+          <div class="review-actions">
+            <button class="btn primary" type="button" [disabled]="busy()" (click)="approvePlan()">
+              <ah-ui-icon name="check" [size]="15" /> Approve plan — implement
+            </button>
+            <button class="btn" type="button" [disabled]="busy()" (click)="rejectPlan()">
+              <ah-ui-icon name="x" [size]="15" /> Reject plan
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="card-body">
+          <div class="review-head">
+            <button class="ghost-btn" type="button" (click)="toggleDiff()">
+              <ah-ui-icon name="search" [size]="14" /> {{ diffOpen() ? 'Hide' : 'View' }} diff
+            </button>
+            @if (diff(); as d) {
+              <span class="diff-stat">
+                <span class="add mono">+{{ d.insertions ?? 0 }}</span>
+                <span class="del mono">−{{ d.deletions ?? 0 }}</span>
+                <span class="files mono">{{ d.filesChanged ?? 0 }} files</span>
+              </span>
+            }
+          </div>
+
+          @if (diffOpen()) {
+            @if (diffLoading()) {
+              <p class="hint diff-hint">Loading diff…</p>
+            } @else if (diffLines().length === 0) {
+              <p class="hint diff-hint">No diff for this run.</p>
+            } @else {
+              <pre
+                class="diff"
+              ><code>@for (l of diffLines(); track $index){<span class="dl" [class]="l.kind">{{ l.text }}
+</span>}</code></pre>
+            }
+          }
+
+          <!-- recorded demo: video(s) + screenshot gallery -->
+          @if (videos().length || screenshots().length) {
+            <div class="media">
+              <div class="media-head">
+                <ah-ui-icon name="terminal" [size]="14" /> Demo recording
+              </div>
+              @for (v of videos(); track v.id) {
+                <video class="media-video" [src]="v.url" controls preload="metadata"></video>
+              }
+              @if (screenshots().length) {
+                <div class="shots">
+                  @for (s of screenshots(); track s.id) {
+                    <a
+                      class="shot"
+                      [href]="s.url"
+                      target="_blank"
+                      rel="noopener"
+                      [title]="s.filename"
+                    >
+                      <img [src]="s.url" [alt]="s.filename" loading="lazy" />
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          } @else if (mediaPolling()) {
+            <p class="hint media-hint">Recording demo<span class="wait-ell">…</span></p>
+          }
+
+          @if (gateReasons(); as reasons) {
+            <div class="gate">
+              <div class="gate-title">
+                <ah-ui-icon name="x" [size]="14" /> Merge gate blocked this
+              </div>
+              <ul>
+                @for (r of reasons; track $index) {
+                  <li>{{ r }}</li>
+                }
+              </ul>
+              <button
+                class="btn sm danger"
+                type="button"
+                [disabled]="busy()"
+                (click)="approve(true)"
+              >
+                Approve anyway
+              </button>
+            </div>
+          }
+
+          <div class="review-actions">
+            <button class="btn primary" type="button" [disabled]="busy()" (click)="approve()">
+              <ah-ui-icon name="git-pull" [size]="15" /> OK — create PR
+            </button>
+            <button class="btn" type="button" [disabled]="busy()" (click)="reject()">
+              <ah-ui-icon name="x" [size]="15" /> Not OK
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+}

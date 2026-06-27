@@ -1,0 +1,97 @@
+<aside class="sidebar">
+  <div class="side-scroll">
+    @if (contextError(); as e) {
+    <p class="side-error" role="alert">{{ e }}</p>
+    }
+
+    <!-- Agents (configured backends) -->
+    <div class="side-sec">
+      <div class="side-sec-head">
+        <ah-ui-icon name="cpu" [size]="14" />
+        <span class="t">Agents</span>
+        <span class="c mono">{{ agents().length }}</span>
+      </div>
+      <div class="side-rows">
+        @for (a of agents(); track a.seed) {
+        <div class="side-row" [title]="a.name + ' · ' + a.role">
+          <ah-ui-avatar [seed]="a.seed" [initials]="a.initials" [size]="26" />
+          <div class="side-row-main">
+            <div class="nm">{{ a.name }}</div>
+            <div class="sub">{{ a.role }}</div>
+          </div>
+          <span class="agent-status" [attr.data-active]="a.active"></span>
+        </div>
+        } @if (agents().length === 0) {
+        <div class="side-empty">No agent backends configured.</div>
+        }
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="side-sec">
+      <div class="side-sec-head">
+        <ah-ui-icon name="zap" [size]="14" />
+        <span class="t">Skills</span>
+        <span class="c mono">{{ skills().length }}</span>
+      </div>
+      <div class="side-rows">
+        @for (s of skills(); track s.name) {
+        <div class="side-row">
+          <span class="skill-ic"><ah-ui-icon name="zap" [size]="14" /></span>
+          <div class="side-row-main"><div class="nm">{{ s.name }}</div></div>
+        </div>
+        } @if (skills().length === 0) {
+        <div class="side-empty">No skills detected for this project.</div>
+        }
+      </div>
+    </div>
+
+    <!-- Specs -->
+    <div class="side-sec">
+      <div class="side-sec-head">
+        <ah-ui-icon name="file" [size]="14" />
+        <span class="t">Specs</span>
+        <span class="c mono">{{ specs().length }}</span>
+      </div>
+      <div class="side-rows">
+        @for (s of specs(); track s.name) {
+        <div class="side-row" [title]="s.status ?? ''">
+          <ah-ui-icon name="file" [size]="15" />
+          <div class="side-row-main">
+            <div class="nm mono spec-name">{{ s.name }}</div>
+          </div>
+          @if (s.status) {
+          <span class="spec-dot" [style.background]="specColor(s.status)"></span>
+          }
+        </div>
+        } @if (specs().length === 0) {
+        <div class="side-empty">No specs found.</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Models & accounts -->
+  <div class="accounts-block">
+    <div class="acct-head">
+      <ah-ui-icon name="terminal" [size]="14" />
+      <span class="t">Models &amp; accounts</span>
+    </div>
+    <div class="side-rows">
+      @for (b of backends(); track b.id) {
+      <div class="acct-row">
+        <span class="acct-dot" [attr.data-run]="b.enabled"></span>
+        <div class="side-row-main">
+          <div class="nm">{{ b.label }}</div>
+          <div class="sub">{{ b.kind }} · {{ b.enabled ? 'Connected' : 'Disabled' }}</div>
+        </div>
+        @if (b.defaultModel) {
+        <span class="mchip mono">{{ b.defaultModel }}</span>
+        }
+      </div>
+      } @if (backends().length === 0) {
+      <div class="side-empty">No accounts connected.</div>
+      }
+    </div>
+  </div>
+</aside>

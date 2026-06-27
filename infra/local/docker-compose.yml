@@ -1,0 +1,25 @@
+# Optional local infrastructure for agents-hub.
+#
+# The hub itself needs NO services — it runs on an embedded SQLite file (no
+# database server, no Docker). This file only carries the OPTIONAL Redis used by
+# the realtime layer when running more than one daemon instance; single-instance
+# local use falls back to an in-process bus and needs nothing here.
+#
+# Start it explicitly only when you want it:
+#   docker compose -f infra/local/docker-compose.yml --profile redis up -d --wait
+#
+# Explicit project name keeps this isolated from other repos.
+name: agents-hub
+services:
+  # Optional — enable with: docker compose --profile redis up -d --wait
+  redis:
+    image: redis:8-alpine
+    profiles: ['redis']
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6387:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10

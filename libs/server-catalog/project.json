@@ -1,0 +1,19 @@
+{
+  "name": "server-catalog",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/server-catalog/src",
+  "projectType": "library",
+  "tags": [
+    "scope:server"
+  ],
+  "// targets": "to see all targets run: nx show project server-catalog --web",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config libs/server-catalog/vitest.config.ts",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

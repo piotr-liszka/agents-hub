@@ -1,0 +1,20 @@
+{
+  "name": "web-projects",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web-projects/src",
+  "prefix": "ah",
+  "projectType": "library",
+  "tags": ["scope:web", "type:feature"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "web:build:development",
+        "setupFiles": ["tests/unit-setup.web.ts"]
+      }
+    }
+  }
+}

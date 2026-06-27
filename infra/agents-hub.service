@@ -1,0 +1,27 @@
+# agents-hub — systemd USER service (optional auto-start on login).
+# Install:
+#   cp infra/agents-hub.service ~/.config/systemd/user/agents-hub.service
+#   # edit WorkingDirectory + PATH below to match your machine, then:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now agents-hub.service
+#   loginctl enable-linger "$USER"     # keep it running after logout
+#
+# It runs `pnpm start` (Docker Postgres + api + web on loopback) as you, so the
+# agent CLIs find your local login. See docs/AUTOSTART.md.
+[Unit]
+Description=agents-hub orchestrator (Postgres + api + web)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Dev/my/agents-hub
+# pnpm + node must be on PATH; adjust to your install (nvm path shown):
+Environment=PATH=%h/.local/bin:%h/.nvm/versions/node/v22.19.0/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env pnpm start
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

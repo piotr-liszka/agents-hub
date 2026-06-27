@@ -1,0 +1,102 @@
+<div class="app" [class.paused]="paused()">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">Orchestrator</span>
+    </div>
+
+    <span class="topbar-div"></span>
+
+    <div class="repo-switch-wrap">
+      <button
+        class="repo-switch"
+        type="button"
+        [attr.data-open]="repoMenu()"
+        (click)="toggleMenu()"
+      >
+        <ah-ui-project-icon
+          [projectId]="store.current()?.id ?? ''"
+          [hasFavicon]="store.current()?.hasFavicon ?? false"
+          [size]="16"
+        />
+        <span class="repo-name">{{ store.current()?.name ?? 'No project' }}</span>
+        @if (store.current()?.defaultBranch; as branch) {
+        <span class="repo-branch mono"
+          ><ah-ui-icon name="git-branch" [size]="12" />{{ branch }}</span
+        >
+        }
+        <ah-ui-icon name="chevron-down" [size]="15" class="chev" />
+      </button>
+      @if (repoMenu()) {
+      <button
+        type="button"
+        class="menu-scrim"
+        aria-label="Close menu"
+        (click)="closeMenu()"
+      ></button>
+      <div class="repo-menu">
+        <div class="repo-menu-label">Switch project</div>
+        @for (p of store.recentProjects(); track p.id) {
+        <button
+          class="repo-menu-item"
+          type="button"
+          [attr.data-active]="p.id === store.current()?.id"
+          (click)="switchProject(p.id)"
+        >
+          <ah-ui-project-icon [projectId]="p.id" [hasFavicon]="p.hasFavicon" [size]="16" />
+          <span class="rmi-main">
+            <span class="rmi-name">{{ p.name }}</span>
+            <span class="rmi-sub mono">{{ p.absPath }}</span>
+          </span>
+          @if (p.id === store.current()?.id) {
+          <ah-ui-icon name="check" [size]="15" />
+          }
+        </button>
+        } @if (store.projects().length === 0) {
+        <div class="repo-menu-empty">No projects registered yet.</div>
+        }
+        <a class="repo-menu-item manage" routerLink="/projects" (click)="closeMenu()">
+          <ah-ui-icon name="folder" [size]="16" />
+          <span class="rmi-main"><span class="rmi-name">Manage projects…</span></span>
+        </a>
+      </div>
+      }
+    </div>
+
+    <div class="topbar-right">
+      <div class="budget">
+        <div class="budget-top">
+          <span class="budget-label">Spend</span>
+          <span class="budget-amt mono"
+            >{{ formatUsd(spent()) }} @if (cap() > 0) {
+            <span class="dim">/ {{ formatUsd(cap()) }}</span>
+            }</span
+          >
+        </div>
+        <div class="budget-track">
+          <div class="budget-fill" [style.width.%]="budgetPct()"></div>
+        </div>
+      </div>
+
+      <span class="status-pill" [attr.data-status]="statusKind()">
+        <span class="status-dot"></span>{{ statusLabel() }}
+      </span>
+
+      <a class="btn defaults-btn" routerLink="/settings" routerLinkActive="active">
+        <ah-ui-icon name="sliders" [size]="15" /> Defaults
+      </a>
+
+      <button class="btn pause-btn" type="button" (click)="togglePause()">
+        <ah-ui-icon [name]="paused() ? 'play' : 'pause'" [size]="15" />
+        {{ paused() ? 'Resume' : 'Pause all' }}
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <ah-workspace-sidebar [projectId]="store.current()?.id ?? null" />
+    <div class="content">
+      <router-outlet />
+    </div>
+  </div>
+</div>

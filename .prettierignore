@@ -1,0 +1,11 @@
+# Add files here to ignore them from prettier formatting
+/dist
+/coverage
+/.nx/cache
+/.nx/workspace-data
+.angular
+
+# local database + infra data (gitignored; never format)
+/.data
+/infra/local/.data
+/infra/local/.data-prod

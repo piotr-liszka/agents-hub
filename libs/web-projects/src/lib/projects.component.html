@@ -1,0 +1,206 @@
+<div class="proj">
+  <div class="proj-breadcrumb">
+    <a routerLink="/">Dashboard</a><span class="sep">/</span><b>Projects</b>
+  </div>
+  <h1 class="proj-title">Projects</h1>
+  <p class="proj-sub">
+    Pick a git repository from your computer to register it, then choose which project the
+    orchestrator works in. Switching the current project swaps the queue and the sidebar's agents,
+    skills &amp; specs.
+  </p>
+
+  @if (actionError(); as e) {
+    <ah-ui-error-state [message]="e" />
+  }
+
+  <!-- ───────────────── Registered projects ───────────────── -->
+  <section class="proj-section">
+    <div class="sec-head">
+      <ah-ui-icon name="package" [size]="16" />
+      <h2>Registered projects</h2>
+      <span class="count mono">{{ store.projects().length }}</span>
+    </div>
+
+    @if (store.error(); as e) {
+      <ah-ui-error-state [message]="e" />
+    } @else if (store.projects().length === 0) {
+      <ah-ui-empty-state message="No projects yet — browse below to add one." />
+    } @else {
+      <ul class="reg-list">
+        @for (p of store.projects(); track p.id) {
+          <li class="reg-item" [class.current]="store.current()?.id === p.id">
+            <span class="reg-mark"
+              ><ah-ui-project-icon [projectId]="p.id" [hasFavicon]="p.hasFavicon" [size]="16"
+            /></span>
+            <div class="reg-main">
+              <div class="reg-name">
+                {{ p.name }}
+                @if (store.current()?.id === p.id) {
+                  <span class="cur-tag"
+                    ><ah-ui-icon name="check" [size]="11" [stroke]="2.6" /> current</span
+                  >
+                }
+              </div>
+              <div class="reg-path mono">{{ p.absPath }}</div>
+              @if (frameworks(p); as fw) {
+                <div class="reg-fw">{{ fw }}</div>
+              }
+              @if (p.initialized === false) {
+                <div class="reg-warn">
+                  <ah-ui-icon name="git-branch" [size]="12" /> No commits yet — initialize before
+                  running.
+                </div>
+              }
+
+              <!-- demo-recording (preview) config -->
+              @if (previewEditingId() === p.id) {
+                <div class="preview-form">
+                  <input
+                    class="preview-input mono"
+                    placeholder="dev command — e.g. pnpm dev"
+                    [ngModel]="previewCmd()"
+                    (ngModelChange)="previewCmd.set($event)"
+                    spellcheck="false"
+                    aria-label="Dev command"
+                  />
+                  <input
+                    class="preview-input mono"
+                    placeholder="app URL — e.g. http://localhost:4200"
+                    [ngModel]="previewUrl()"
+                    (ngModelChange)="previewUrl.set($event)"
+                    spellcheck="false"
+                    aria-label="App URL"
+                  />
+                  <div class="preview-actions">
+                    <button
+                      class="btn sm primary"
+                      type="button"
+                      [disabled]="
+                        savingPreviewId() === p.id || !previewCmd().trim() || !previewUrl().trim()
+                      "
+                      (click)="savePreview(p)"
+                    >
+                      {{ savingPreviewId() === p.id ? 'Saving…' : 'Save' }}
+                    </button>
+                    <button class="btn sm" type="button" (click)="cancelPreview()">Cancel</button>
+                    @if (p.preview) {
+                      <button
+                        class="btn sm"
+                        type="button"
+                        [disabled]="savingPreviewId() === p.id"
+                        (click)="clearPreview(p)"
+                      >
+                        Clear
+                      </button>
+                    }
+                  </div>
+                </div>
+              } @else if (p.preview; as pv) {
+                <button class="reg-preview" type="button" (click)="editPreview(p)">
+                  <ah-ui-icon name="terminal" [size]="12" /> records {{ pv.url }} · edit
+                </button>
+              } @else {
+                <button class="reg-preview add" type="button" (click)="editPreview(p)">
+                  <ah-ui-icon name="terminal" [size]="12" /> Add demo recording
+                </button>
+              }
+            </div>
+            @if (p.initialized === false) {
+              <button
+                class="btn sm primary"
+                type="button"
+                [disabled]="initializingId() === p.id"
+                (click)="initialize(p)"
+              >
+                {{ initializingId() === p.id ? 'Initializing…' : 'Initialize' }}
+              </button>
+            }
+            @if (store.current()?.id !== p.id) {
+              <button class="btn sm" type="button" (click)="use(p)">Use</button>
+            }
+            <button
+              class="icon-btn danger"
+              type="button"
+              title="Unregister project"
+              [disabled]="removingId() === p.id"
+              (click)="remove(p)"
+            >
+              <ah-ui-icon name="trash" [size]="15" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- ───────────────── Filesystem browser ───────────────── -->
+  <section class="proj-section">
+    <div class="sec-head">
+      <ah-ui-icon name="folder" [size]="16" />
+      <h2>Add a project</h2>
+    </div>
+
+    <div class="browser">
+      <div class="path-bar">
+        <button
+          class="icon-btn"
+          type="button"
+          title="Up one level"
+          [disabled]="!parent() || browsing()"
+          (click)="goUp()"
+        >
+          <ah-ui-icon name="arrow-left" [size]="16" />
+        </button>
+        <input
+          class="path-input mono"
+          [ngModel]="pathDraft()"
+          (ngModelChange)="pathDraft.set($event)"
+          (keydown.enter)="goToDraft()"
+          spellcheck="false"
+          aria-label="Directory path"
+        />
+        <button class="btn sm" type="button" (click)="goToDraft()">Go</button>
+      </div>
+
+      @if (browseError(); as e) {
+        <ah-ui-error-state [message]="e" />
+      } @else if (browsing()) {
+        <p class="hint pad">Loading…</p>
+      } @else if (entries().length === 0) {
+        <ah-ui-empty-state message="No subdirectories here." />
+      } @else {
+        <ul class="dir-list">
+          @for (entry of entries(); track entry.absPath) {
+            <li class="dir-item">
+              <button class="dir-open" type="button" (click)="open(entry)">
+                <span class="dir-ic" [class.repo]="entry.isGitRepo">
+                  <ah-ui-icon name="folder" [size]="16" />
+                </span>
+                <span class="dir-name">{{ entry.name }}</span>
+                @if (entry.isGitRepo) {
+                  <span class="repo-tag"><ah-ui-icon name="git-branch" [size]="11" /> git</span>
+                }
+              </button>
+              @if (entry.isGitRepo) {
+                @if (isRegistered(entry.absPath)) {
+                  <span class="added"
+                    ><ah-ui-icon name="check" [size]="13" [stroke]="2.6" /> added</span
+                  >
+                } @else {
+                  <button
+                    class="btn sm primary"
+                    type="button"
+                    [disabled]="registeringPath() === entry.absPath"
+                    (click)="register(entry.absPath)"
+                  >
+                    {{ registeringPath() === entry.absPath ? 'Adding…' : 'Add' }}
+                  </button>
+                }
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+</div>

@@ -1,0 +1,44 @@
+# dependencies
+node_modules
+
+# build output
+dist
+tmp
+out-tsc
+.angular
+
+# nx
+.nx/cache
+.nx/workspace-data
+
+# env
+.env
+.env.local
+*.local
+
+# local infra data
+infra/local/.data
+
+# local sqlite database (the .data/ dir itself is kept via .gitkeep)
+.data/*.sqlite
+.data/*.sqlite-wal
+.data/*.sqlite-shm
+
+# agents-hub runtime data (worktrees, run logs)
+.agents-hub
+/runs
+
+# editor / os
+.DS_Store
+*.log
+.idea
+
+# scratch / throwaway working files
+scratchpad
+
+# testing
+coverage
+
+.nx/polygraph
+.claude/worktrees
+.claude/settings.local.json

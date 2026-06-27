@@ -1,0 +1,37 @@
+# agents-hub — production-style stack: the single-origin daemon image.
+#
+# Brings up the api container, which serves /api + /ws AND the Angular dashboard
+# on one port (3007). The database is an embedded SQLite file persisted on a
+# bind-mounted volume. Separate project name from the dev compose so the two
+# never collide.
+#
+#   docker compose -f infra/local/docker-compose.prod.yml up -d --build --wait
+#   open http://127.0.0.1:3007
+#
+# Set LOCAL_ACCESS_TOKEN in the environment (or a .env beside this file) to gate
+# access when this is reachable beyond loopback. Empty = open (loopback model).
+#
+# NOTE: the agent CLIs + their auth + target repos must be present where the
+# daemon actually runs (see infra/Dockerfile header). This compose is for the
+# daemon+UI tier; agent execution is governed by infra/agent.Dockerfile.
+name: agents-hub-prod
+services:
+  api:
+    build:
+      # Build context is the repo root; the Dockerfile lives under infra/.
+      context: ../../
+      dockerfile: infra/Dockerfile
+    environment:
+      # Embedded SQLite file, persisted on the mounted volume below.
+      DATABASE_PATH: /app/.data/agents-hub.sqlite
+      SERVE_WEB: 'true'
+      API_HOST: 0.0.0.0
+      API_PORT: '3007'
+      NODE_ENV: production
+      # Optional access token, gated when reached beyond loopback.
+      LOCAL_ACCESS_TOKEN: ${LOCAL_ACCESS_TOKEN:-}
+    volumes:
+      # Persist the SQLite database across container rebuilds/restarts.
+      - ./.data-prod:/app/.data
+    ports:
+      - '3007:3007'
